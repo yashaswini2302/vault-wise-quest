@@ -346,19 +346,57 @@ function Dashboard() {
 }
 
 function StatCard({
-  title, value, icon: Icon, gradient, hint,
-}: { title: string; value: string; icon: typeof Wallet; gradient: string; hint?: string }) {
+  title, value, currency, icon: Icon, gradient, hint, emoji, format,
+}: {
+  title: string; value: number; currency?: string; icon: typeof Wallet;
+  gradient: string; hint?: string; emoji?: string;
+  format?: (n: number) => string;
+}) {
+  const fmt = format ?? ((n: number) => formatCurrency(n, currency ?? "USD"));
   return (
-    <div className="glass rounded-2xl p-4 shadow-md hover:shadow-elegant transition group">
+    <div className="glass rounded-2xl p-4 shadow-md hover:shadow-elegant transition group animate-fade-in-up">
       <div className="flex items-center justify-between">
-        <span className="text-xs uppercase tracking-widest text-muted-foreground">{title}</span>
+        <span className="text-xs uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+          {emoji && <span>{emoji}</span>}{title}
+        </span>
         <div className={`h-8 w-8 rounded-lg ${gradient} flex items-center justify-center shadow-sm group-hover:scale-110 transition`}>
           <Icon className="h-4 w-4 text-primary-foreground" />
         </div>
       </div>
-      <div className="mt-3 font-display text-2xl font-bold">{value}</div>
+      <div className="mt-3 font-display text-2xl font-bold">
+        <AnimatedNumber value={value} format={fmt} />
+      </div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
     </div>
+  );
+}
+
+function BudgetRing({ pct, over }: { pct: number; over: boolean }) {
+  const size = 180;
+  const stroke = 14;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, pct));
+  const dash = (clamped / 100) * c;
+  const color = over ? "oklch(0.66 0.22 25)" : "oklch(0.72 0.18 155)";
+  return (
+    <svg width={size} height={size} className="animate-fade-in-up">
+      <circle cx={size / 2} cy={size / 2} r={r} stroke="oklch(0.5 0.02 265 / 0.15)" strokeWidth={stroke} fill="none" />
+      <circle cx={size / 2} cy={size / 2} r={r}
+        stroke={color} strokeWidth={stroke} fill="none"
+        strokeDasharray={`${dash} ${c - dash}`} strokeLinecap="round"
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        style={{ transition: "stroke-dasharray 0.7s ease" }}
+      />
+      <text x="50%" y="46%" textAnchor="middle" dominantBaseline="central" fill="currentColor"
+        className="font-display font-bold" style={{ fontSize: 30 }}>
+        {Math.round(pct)}%
+      </text>
+      <text x="50%" y="62%" textAnchor="middle" dominantBaseline="central" fill="currentColor"
+        className="text-muted-foreground" style={{ fontSize: 11, opacity: 0.7 }}>
+        {over ? "over budget" : "of budget used"}
+      </text>
+    </svg>
   );
 }
 
