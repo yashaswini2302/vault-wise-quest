@@ -29,6 +29,7 @@ export function ExpenseFormDialog({
   const { categories } = useAppData();
   const { isGuest } = useAuth();
   const { addExpense, updateExpense, uploadReceipt } = useMutations();
+  const robot = useRobot();
   const expenseCats = useMemo(() => categories.filter((c) => c.kind === "expense"), [categories]);
 
   const { register, handleSubmit, reset, formState, setValue, watch } = useForm<FormValues>({
