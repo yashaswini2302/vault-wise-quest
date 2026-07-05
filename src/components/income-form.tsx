@@ -5,6 +5,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, X } from "lucide-react";
 import { useMutations, type Income } from "@/lib/data";
+import { useRobot } from "@/components/robot-context";
 
 const schema = z.object({
   amount: z.coerce.number().positive(),
