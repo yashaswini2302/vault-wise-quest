@@ -172,8 +172,6 @@ function Dashboard() {
           )}
         </div>
 
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Health Score */}
         <div className="glass rounded-3xl p-6 shadow-md lg:col-span-1">
           <div className="flex items-center justify-between">
