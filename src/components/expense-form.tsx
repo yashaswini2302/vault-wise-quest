@@ -7,6 +7,7 @@ import { Loader2, Upload, X, Sparkles } from "lucide-react";
 import { useAppData, useMutations, type Expense } from "@/lib/data";
 import { useAuth } from "@/lib/auth-context";
 import { scanReceipt } from "@/lib/ai.functions";
+import { useRobot } from "@/components/robot-context";
 
 const schema = z.object({
   amount: z.coerce.number().positive("Enter an amount"),
