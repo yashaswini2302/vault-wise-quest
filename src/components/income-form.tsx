@@ -23,6 +23,7 @@ export function IncomeFormDialog({
   initial?: Income | null;
 }) {
   const { addIncome, updateIncome } = useMutations();
+  const robot = useRobot();
   const { register, handleSubmit, reset, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
