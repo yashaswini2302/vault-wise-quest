@@ -121,9 +121,11 @@ export function ExpenseFormDialog({
       if (initial) {
         await updateExpense(initial.id, payload);
         toast.success("Expense updated");
+        robot.happy("Done! I've updated your spending.");
       } else {
         await addExpense(payload);
         toast.success("Expense added");
+        robot.happy("Done! I've updated your spending.");
       }
       onOpenChange(false);
     } catch (err: any) {
