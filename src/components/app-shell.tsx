@@ -1,19 +1,22 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
-  BarChart3, LayoutDashboard, LogOut, Menu, Moon, Plus, Receipt,
-  Settings, Sparkles, Sun, Target, TrendingUp, User, Wallet, X, Monitor,
+  BarChart3, Bell, LayoutDashboard, LogOut, Menu, Moon, Receipt,
+  Settings, Sparkles, Sun, Target, TrendingUp, Trophy, User, Wallet, X, Monitor,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useTheme } from "@/lib/theme";
 import { QuickExpenseButton } from "@/components/quick-expense-button";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { guestStore } from "@/lib/guest-store";
 
 const NAV = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/expenses",  label: "Expenses",  icon: Receipt },
   { to: "/income",    label: "Income",    icon: TrendingUp },
   { to: "/budgets",   label: "Budgets",   icon: Target },
+  { to: "/goals",     label: "Goals",     icon: Trophy },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
   { to: "/insights",  label: "AI Insights", icon: Sparkles },
   { to: "/profile",   label: "Profile",   icon: User },
@@ -25,8 +28,27 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [unread, setUnread] = useState(0);
 
   const label = user?.user_metadata?.display_name || user?.email?.split("@")[0] || guestUser?.display_name || "Guest";
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetch = async () => {
+      let count = 0;
+      if (isGuest) count = guestStore.readNotifications().filter((n) => !n.read_at).length;
+      else if (user) {
+        const { count: c } = await supabase.from("notifications").select("*", { count: "exact", head: true }).is("read_at", null);
+        count = c ?? 0;
+      }
+      if (!cancelled) setUnread(count);
+    };
+    fetch();
+    const id = setInterval(fetch, 30000);
+    const h = () => fetch();
+    window.addEventListener("guest-store-changed", h);
+    return () => { cancelled = true; clearInterval(id); window.removeEventListener("guest-store-changed", h); };
+  }, [user, isGuest, pathname]);
 
   async function handleSignOut() {
     await signOut();
@@ -128,6 +150,14 @@ export function AppShell({ children }: { children: ReactNode }) {
                   </button>
                 ))}
               </div>
+              <Link to="/notifications" title="Notifications" className="relative p-2 rounded-lg hover:bg-accent">
+                <Bell className="h-4 w-4" />
+                {unread > 0 && (
+                  <span className="absolute top-1 right-1 min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
+                    {unread > 9 ? "9+" : unread}
+                  </span>
+                )}
+              </Link>
               <Link to="/profile" title="Profile" className="p-2 rounded-lg hover:bg-accent hidden md:inline-flex">
                 <Settings className="h-4 w-4" />
               </Link>

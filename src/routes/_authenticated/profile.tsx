@@ -54,9 +54,14 @@ function ProfilePage() {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div>
-        <h1 className="font-display text-3xl font-bold">Profile</h1>
-        <p className="text-sm text-muted-foreground">Manage your account and preferences.</p>
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="font-display text-3xl font-bold">Profile</h1>
+          <p className="text-sm text-muted-foreground">Manage your account and preferences.</p>
+        </div>
+        <a href="/profile/financial" className="inline-flex items-center gap-2 rounded-xl border border-border px-4 py-2 text-sm hover:bg-accent">
+          Financial settings →
+        </a>
       </div>
 
       <div className="glass rounded-3xl p-6 shadow-md">

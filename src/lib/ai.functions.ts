@@ -118,3 +118,46 @@ Return JSON with keys: merchant (string), amount (number), date (YYYY-MM-DD), ca
       return { merchant: "", amount: 0, date: new Date().toISOString().slice(0, 10), category: "Other", notes: "" };
     }
   });
+
+const ChatInput = z.object({
+  prompt: z.string().min(1).max(2000),
+  context: z.object({
+    currency: z.string().default("USD"),
+    userName: z.string().default("there"),
+    totalIncome: z.number(),
+    totalExpense: z.number(),
+    savings: z.number(),
+    byCategory: z.array(z.object({ name: z.string(), amount: z.number() })),
+    budgets: z.array(z.object({ category: z.string(), amount: z.number(), month: z.string() })).default([]),
+    recentExpenses: z.array(z.object({
+      amount: z.number(),
+      merchant: z.string().nullable().optional(),
+      category: z.string().nullable().optional(),
+      date: z.string(),
+    })).default([]),
+  }),
+});
+
+export const chatAssistant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((raw: unknown) => ChatInput.parse(raw))
+  .handler(async ({ data }) => {
+    const { prompt, context } = data;
+    const system = `You are "Insight Bot", a warm, supportive, upbeat personal finance companion. You always respond conversationally in plain text (no markdown headings, no code blocks), keep answers under 140 words, and use the user's actual numbers whenever relevant. Speak in short sentences. Use encouraging language and specific numeric suggestions. Currency: ${context.currency}. Never sound robotic or generic.`;
+    const snapshot = `User: ${context.userName}
+Month income: ${context.totalIncome}
+Month expenses: ${context.totalExpense}
+Net savings this month: ${context.savings}
+Spend by category: ${JSON.stringify(context.byCategory)}
+Budgets: ${JSON.stringify(context.budgets)}
+Recent expenses: ${JSON.stringify(context.recentExpenses)}`;
+    const json = await callGateway({
+      model: "google/gemini-3-flash-preview",
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: `Data snapshot:\n${snapshot}\n\nUser asks: ${prompt}` },
+      ],
+    });
+    const text = json?.choices?.[0]?.message?.content ?? "I couldn't come up with anything right now.";
+    return { text: String(text).trim() };
+  });

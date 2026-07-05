@@ -22,6 +22,21 @@ export type GuestBill = {
   id: string; name: string; amount: number; due_date: string; category_id: string | null;
   recurrence: "once" | "weekly" | "monthly" | "yearly"; is_paid: boolean;
 };
+export type GuestSavingsGoal = {
+  id: string; name: string; target_amount: number; saved_amount: number;
+  target_date: string | null; icon: string; color: string; completed_at: string | null;
+  created_at: string;
+};
+export type GuestNotification = {
+  id: string; title: string; body: string | null; kind: "info" | "success" | "warning" | "error";
+  ref: string | null; read_at: string | null; created_at: string;
+};
+export type GuestProfile = {
+  monthly_income: number; monthly_budget: number; fixed_expenses: number; variable_expenses: number;
+  monthly_savings_goal: number; current_savings: number; emergency_fund_goal: number;
+  salary_date: number; currency: string; financial_goal: string;
+  onboarding_completed: boolean;
+};
 
 type Store = {
   categories: GuestCategory[];
@@ -29,6 +44,9 @@ type Store = {
   incomes: GuestIncome[];
   budgets: GuestBudget[];
   bills: GuestBill[];
+  goals: GuestSavingsGoal[];
+  notifications: GuestNotification[];
+  profile: GuestProfile;
 };
 
 const KEY = "expense-tracker-guest-data";
@@ -51,8 +69,18 @@ const DEFAULT_CATEGORIES: GuestCategory[] = [
   { id: "c-oinc",   name: "Other Income",  icon: "Wallet",          color: "#64748b", kind: "income" },
 ];
 
+const DEFAULT_PROFILE: GuestProfile = {
+  monthly_income: 0, monthly_budget: 0, fixed_expenses: 0, variable_expenses: 0,
+  monthly_savings_goal: 0, current_savings: 0, emergency_fund_goal: 0,
+  salary_date: 1, currency: "USD", financial_goal: "Emergency Fund",
+  onboarding_completed: false,
+};
+
 function empty(): Store {
-  return { categories: DEFAULT_CATEGORIES, expenses: [], incomes: [], budgets: [], bills: [] };
+  return {
+    categories: DEFAULT_CATEGORIES, expenses: [], incomes: [], budgets: [], bills: [],
+    goals: [], notifications: [], profile: DEFAULT_PROFILE,
+  };
 }
 
 function read(): Store {
@@ -136,6 +164,51 @@ export const guestStore = {
   deleteBill(id: string) {
     const s = read();
     s.bills = s.bills.filter((x) => x.id !== id);
+    write(s);
+  },
+  // Goals
+  readGoals: () => read().goals,
+  addGoal(g: Omit<GuestSavingsGoal, "id" | "created_at" | "completed_at" | "saved_amount" | "icon" | "color"> & Partial<Pick<GuestSavingsGoal, "saved_amount" | "icon" | "color" | "completed_at">>) {
+    const s = read();
+    s.goals.unshift({
+      id: uid(), name: g.name, target_amount: g.target_amount,
+      saved_amount: g.saved_amount ?? 0, target_date: g.target_date ?? null,
+      icon: g.icon ?? "Target", color: g.color ?? "#7c3aed",
+      completed_at: g.completed_at ?? null, created_at: new Date().toISOString(),
+    });
+    write(s);
+  },
+  updateGoal(id: string, patch: Partial<GuestSavingsGoal>) {
+    const s = read();
+    s.goals = s.goals.map((x) => (x.id === id ? { ...x, ...patch } : x));
+    write(s);
+  },
+  deleteGoal(id: string) {
+    const s = read();
+    s.goals = s.goals.filter((x) => x.id !== id);
+    write(s);
+  },
+  // Notifications
+  readNotifications: () => read().notifications,
+  addNotification(n: Omit<GuestNotification, "id" | "created_at" | "read_at"> & { read_at?: string | null }) {
+    const s = read();
+    s.notifications.unshift({
+      id: uid(), created_at: new Date().toISOString(), read_at: n.read_at ?? null,
+      title: n.title, body: n.body ?? null, kind: n.kind, ref: n.ref ?? null,
+    });
+    write(s);
+  },
+  markAllNotificationsRead() {
+    const s = read();
+    const now = new Date().toISOString();
+    s.notifications = s.notifications.map((n) => n.read_at ? n : { ...n, read_at: now });
+    write(s);
+  },
+  // Profile
+  readProfile: () => read().profile,
+  setProfile(patch: Partial<GuestProfile> & { skipped?: boolean }) {
+    const s = read();
+    s.profile = { ...s.profile, ...patch };
     write(s);
   },
 };

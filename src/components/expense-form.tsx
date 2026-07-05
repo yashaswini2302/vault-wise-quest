@@ -7,6 +7,7 @@ import { Loader2, Upload, X, Sparkles } from "lucide-react";
 import { useAppData, useMutations, type Expense } from "@/lib/data";
 import { useAuth } from "@/lib/auth-context";
 import { scanReceipt } from "@/lib/ai.functions";
+import { useRobot } from "@/components/robot-context";
 
 const schema = z.object({
   amount: z.coerce.number().positive("Enter an amount"),
@@ -28,6 +29,7 @@ export function ExpenseFormDialog({
   const { categories } = useAppData();
   const { isGuest } = useAuth();
   const { addExpense, updateExpense, uploadReceipt } = useMutations();
+  const robot = useRobot();
   const expenseCats = useMemo(() => categories.filter((c) => c.kind === "expense"), [categories]);
 
   const { register, handleSubmit, reset, formState, setValue, watch } = useForm<FormValues>({
@@ -119,9 +121,11 @@ export function ExpenseFormDialog({
       if (initial) {
         await updateExpense(initial.id, payload);
         toast.success("Expense updated");
+        robot.happy("Done! I've updated your spending.");
       } else {
         await addExpense(payload);
         toast.success("Expense added");
+        robot.happy("Done! I've updated your spending.");
       }
       onOpenChange(false);
     } catch (err: any) {

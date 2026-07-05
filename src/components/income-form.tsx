@@ -5,6 +5,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2, X } from "lucide-react";
 import { useMutations, type Income } from "@/lib/data";
+import { useRobot } from "@/components/robot-context";
 
 const schema = z.object({
   amount: z.coerce.number().positive(),
@@ -22,6 +23,7 @@ export function IncomeFormDialog({
   initial?: Income | null;
 }) {
   const { addIncome, updateIncome } = useMutations();
+  const robot = useRobot();
   const { register, handleSubmit, reset, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -47,8 +49,8 @@ export function IncomeFormDialog({
   async function onSubmit(v: FormValues) {
     try {
       const payload = { amount: v.amount, source: v.source, notes: v.notes || null, occurred_on: v.occurred_on };
-      if (initial) { await updateIncome(initial.id, payload); toast.success("Income updated"); }
-      else { await addIncome(payload); toast.success("Income added"); }
+      if (initial) { await updateIncome(initial.id, payload); toast.success("Income updated"); robot.happy("Awesome! Your income has been recorded."); }
+      else { await addIncome(payload); toast.success("Income added"); robot.celebrate("Awesome! Your income has been recorded. 💰"); }
       onOpenChange(false);
     } catch (err: any) { toast.error(err.message ?? "Save failed"); }
   }

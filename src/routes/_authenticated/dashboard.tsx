@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowDownRight, ArrowUpRight, Calendar, PiggyBank, Sparkles, Target,
-  TrendingDown, TrendingUp, Wallet, Loader2, RefreshCw,
+  Wallet, Loader2, RefreshCw, Gauge,
 } from "lucide-react";
 import {
   Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer,
@@ -13,6 +13,9 @@ import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/lib/data";
 import { firstOfMonth, formatCurrency, formatCompact, greetingFor } from "@/lib/format";
 import { generateInsights } from "@/lib/ai.functions";
+import { AnimatedNumber } from "@/components/animated-number";
+import { supabase } from "@/integrations/supabase/client";
+import { guestStore } from "@/lib/guest-store";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Vault" }] }),
@@ -22,23 +25,48 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dashboard() {
   const { user, isGuest, guestUser } = useAuth();
   const { expenses, incomes, budgets, bills, categories, loading } = useAppData();
+  const [profile, setProfile] = useState<{ monthly_income: number; monthly_budget: number; monthly_savings_goal: number; current_savings: number; currency: string }>({
+    monthly_income: 0, monthly_budget: 0, monthly_savings_goal: 0, current_savings: 0, currency: "USD",
+  });
+
+  useEffect(() => {
+    (async () => {
+      if (isGuest) {
+        const p = guestStore.readProfile();
+        setProfile({ monthly_income: p.monthly_income, monthly_budget: p.monthly_budget, monthly_savings_goal: p.monthly_savings_goal, current_savings: p.current_savings, currency: p.currency });
+      } else if (user) {
+        const { data } = await supabase.from("profiles").select("monthly_income, monthly_budget, monthly_savings_goal, current_savings, currency").eq("id", user.id).maybeSingle();
+        if (data) setProfile({
+          monthly_income: Number(data.monthly_income ?? 0),
+          monthly_budget: Number(data.monthly_budget ?? 0),
+          monthly_savings_goal: Number(data.monthly_savings_goal ?? 0),
+          current_savings: Number(data.current_savings ?? 0),
+          currency: data.currency ?? "USD",
+        });
+      }
+    })();
+  }, [user, isGuest]);
 
   const name = user?.user_metadata?.display_name || user?.email?.split("@")[0] || guestUser?.display_name || "there";
-  const currency = "USD";
+  const currency = profile.currency || "USD";
 
   const now = new Date();
   const startMonth = firstOfMonth(now);
 
   const monthExpenses = expenses.filter((e) => e.occurred_on >= startMonth);
   const monthIncomes = incomes.filter((i) => i.occurred_on >= startMonth);
-  const totalIncome = monthIncomes.reduce((s, i) => s + Number(i.amount), 0);
+  const totalIncome = Math.max(profile.monthly_income, monthIncomes.reduce((s, i) => s + Number(i.amount), 0));
+  const trackedIncome = monthIncomes.reduce((s, i) => s + Number(i.amount), 0);
   const totalExpense = monthExpenses.reduce((s, i) => s + Number(i.amount), 0);
   const savings = totalIncome - totalExpense;
-  const totalBudget = budgets
-    .filter((b) => b.month === startMonth)
-    .reduce((s, b) => s + Number(b.amount), 0);
-  const balance = incomes.reduce((s, i) => s + Number(i.amount), 0)
-    - expenses.reduce((s, e) => s + Number(e.amount), 0);
+  const categoryBudget = budgets.filter((b) => b.month === startMonth).reduce((s, b) => s + Number(b.amount), 0);
+  const totalBudget = profile.monthly_budget > 0 ? profile.monthly_budget : categoryBudget;
+  const budgetRemaining = Math.max(0, totalBudget - totalExpense);
+  const budgetPct = totalBudget > 0 ? (totalExpense / totalBudget) * 100 : 0;
+  const overBudget = budgetPct > 100;
+  const savingsProgress = profile.monthly_savings_goal > 0 ? Math.min(100, (Math.max(0, savings) / profile.monthly_savings_goal) * 100) : 0;
+  const balance = profile.current_savings + trackedIncome - expenses.reduce((s, e) => s + Number(e.amount), 0);
+
 
   // Financial Health Score (0–100)
   const savingsRate = totalIncome > 0 ? Math.max(0, savings) / totalIncome : 0;
@@ -113,14 +141,37 @@ function Dashboard() {
       </div>
 
       {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title="Balance" value={formatCurrency(balance, currency)} icon={Wallet} gradient="gradient-primary" />
-        <StatCard title="Monthly Income" value={formatCurrency(totalIncome, currency)} icon={ArrowUpRight} gradient="gradient-success" hint={`${monthIncomes.length} entries`} />
-        <StatCard title="Monthly Expense" value={formatCurrency(totalExpense, currency)} icon={ArrowDownRight} gradient="gradient-danger" hint={`${monthExpenses.length} entries`} />
-        <StatCard title="Savings" value={formatCurrency(savings, currency)} icon={PiggyBank} gradient={savings >= 0 ? "gradient-info" : "gradient-warning"} hint={`${(savingsRate * 100).toFixed(0)}% rate`} />
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        <StatCard title="Monthly Income" value={totalIncome} currency={currency} icon={ArrowUpRight} gradient="gradient-success" emoji="💰" />
+        <StatCard title="Total Expenses" value={totalExpense} currency={currency} icon={ArrowDownRight} gradient="gradient-danger" emoji="💸" />
+        <StatCard title="Remaining Balance" value={balance} currency={currency} icon={Wallet} gradient="gradient-primary" emoji="🏦" />
+        <StatCard title="Savings Progress" value={Math.max(0, savings)} currency={currency} icon={PiggyBank} gradient={savings >= 0 ? "gradient-info" : "gradient-warning"} emoji="📈" hint={profile.monthly_savings_goal > 0 ? `${savingsProgress.toFixed(0)}% of goal` : undefined} />
+        <StatCard title="Budget Remaining" value={budgetRemaining} currency={currency} icon={Target} gradient={overBudget ? "gradient-danger" : "gradient-success"} emoji="🎯" hint={totalBudget > 0 ? `${budgetPct.toFixed(0)}% used` : "Set a budget"} />
+        <StatCard title="Health Score" value={healthScore} format={(n) => `${Math.round(n)}`} icon={Gauge} gradient="gradient-primary" emoji="⭐" hint={healthLabel} />
       </div>
 
+      {/* Budget tracker */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="glass rounded-3xl p-6 shadow-md">
+          <div className="flex items-center justify-between mb-2">
+            <div>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground">Monthly Budget</p>
+              <h3 className="font-display text-xl font-bold">Tracker</h3>
+            </div>
+            <Target className={`h-5 w-5 ${overBudget ? "text-destructive" : "text-primary-glow"}`} />
+          </div>
+          <div className="flex items-center justify-center py-2">
+            <BudgetRing pct={budgetPct} over={overBudget} />
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-center mt-2">
+            <MetricPill label="Used" value={formatCurrency(totalExpense, currency)} />
+            <MetricPill label="Remaining" value={formatCurrency(budgetRemaining, currency)} />
+          </div>
+          {totalBudget === 0 && (
+            <p className="text-xs text-muted-foreground text-center mt-3">Set a monthly budget in <span className="text-primary-glow">Financial Settings</span>.</p>
+          )}
+        </div>
+
         {/* Health Score */}
         <div className="glass rounded-3xl p-6 shadow-md lg:col-span-1">
           <div className="flex items-center justify-between">
@@ -295,19 +346,57 @@ function Dashboard() {
 }
 
 function StatCard({
-  title, value, icon: Icon, gradient, hint,
-}: { title: string; value: string; icon: typeof Wallet; gradient: string; hint?: string }) {
+  title, value, currency, icon: Icon, gradient, hint, emoji, format,
+}: {
+  title: string; value: number; currency?: string; icon: typeof Wallet;
+  gradient: string; hint?: string; emoji?: string;
+  format?: (n: number) => string;
+}) {
+  const fmt = format ?? ((n: number) => formatCurrency(n, currency ?? "USD"));
   return (
-    <div className="glass rounded-2xl p-4 shadow-md hover:shadow-elegant transition group">
+    <div className="glass rounded-2xl p-4 shadow-md hover:shadow-elegant transition group animate-fade-in-up">
       <div className="flex items-center justify-between">
-        <span className="text-xs uppercase tracking-widest text-muted-foreground">{title}</span>
+        <span className="text-xs uppercase tracking-widest text-muted-foreground flex items-center gap-1.5">
+          {emoji && <span>{emoji}</span>}{title}
+        </span>
         <div className={`h-8 w-8 rounded-lg ${gradient} flex items-center justify-center shadow-sm group-hover:scale-110 transition`}>
           <Icon className="h-4 w-4 text-primary-foreground" />
         </div>
       </div>
-      <div className="mt-3 font-display text-2xl font-bold">{value}</div>
+      <div className="mt-3 font-display text-2xl font-bold">
+        <AnimatedNumber value={value} format={fmt} />
+      </div>
       {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
     </div>
+  );
+}
+
+function BudgetRing({ pct, over }: { pct: number; over: boolean }) {
+  const size = 180;
+  const stroke = 14;
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, pct));
+  const dash = (clamped / 100) * c;
+  const color = over ? "oklch(0.66 0.22 25)" : "oklch(0.72 0.18 155)";
+  return (
+    <svg width={size} height={size} className="animate-fade-in-up">
+      <circle cx={size / 2} cy={size / 2} r={r} stroke="oklch(0.5 0.02 265 / 0.15)" strokeWidth={stroke} fill="none" />
+      <circle cx={size / 2} cy={size / 2} r={r}
+        stroke={color} strokeWidth={stroke} fill="none"
+        strokeDasharray={`${dash} ${c - dash}`} strokeLinecap="round"
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        style={{ transition: "stroke-dasharray 0.7s ease" }}
+      />
+      <text x="50%" y="46%" textAnchor="middle" dominantBaseline="central" fill="currentColor"
+        className="font-display font-bold" style={{ fontSize: 30 }}>
+        {Math.round(pct)}%
+      </text>
+      <text x="50%" y="62%" textAnchor="middle" dominantBaseline="central" fill="currentColor"
+        className="text-muted-foreground" style={{ fontSize: 11, opacity: 0.7 }}>
+        {over ? "over budget" : "of budget used"}
+      </text>
+    </svg>
   );
 }
 

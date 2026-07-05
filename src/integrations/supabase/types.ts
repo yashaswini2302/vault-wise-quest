@@ -212,39 +212,141 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          kind: string
+          read_at: string | null
+          ref: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          ref?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          ref?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           created_at: string
           currency: string
+          current_savings: number | null
           display_name: string | null
+          emergency_fund_goal: number | null
+          financial_goal: string | null
+          fixed_expenses: number | null
           id: string
+          monthly_budget: number | null
+          monthly_income: number | null
           monthly_income_goal: number | null
           monthly_savings_goal: number | null
+          onboarding_completed: boolean
+          salary_date: number | null
           theme: string
           updated_at: string
+          variable_expenses: number | null
         }
         Insert: {
           avatar_url?: string | null
           created_at?: string
           currency?: string
+          current_savings?: number | null
           display_name?: string | null
+          emergency_fund_goal?: number | null
+          financial_goal?: string | null
+          fixed_expenses?: number | null
           id: string
+          monthly_budget?: number | null
+          monthly_income?: number | null
           monthly_income_goal?: number | null
           monthly_savings_goal?: number | null
+          onboarding_completed?: boolean
+          salary_date?: number | null
           theme?: string
           updated_at?: string
+          variable_expenses?: number | null
         }
         Update: {
           avatar_url?: string | null
           created_at?: string
           currency?: string
+          current_savings?: number | null
           display_name?: string | null
+          emergency_fund_goal?: number | null
+          financial_goal?: string | null
+          fixed_expenses?: number | null
           id?: string
+          monthly_budget?: number | null
+          monthly_income?: number | null
           monthly_income_goal?: number | null
           monthly_savings_goal?: number | null
+          onboarding_completed?: boolean
+          salary_date?: number | null
           theme?: string
           updated_at?: string
+          variable_expenses?: number | null
+        }
+        Relationships: []
+      }
+      savings_goals: {
+        Row: {
+          color: string
+          completed_at: string | null
+          created_at: string
+          icon: string
+          id: string
+          name: string
+          saved_amount: number
+          target_amount: number
+          target_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          color?: string
+          completed_at?: string | null
+          created_at?: string
+          icon?: string
+          id?: string
+          name: string
+          saved_amount?: number
+          target_amount: number
+          target_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string
+          completed_at?: string | null
+          created_at?: string
+          icon?: string
+          id?: string
+          name?: string
+          saved_amount?: number
+          target_amount?: number
+          target_date?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
