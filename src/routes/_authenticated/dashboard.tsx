@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/lib/data";
 import { firstOfMonth, formatCurrency, formatCompact, greetingFor } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 import { generateInsights } from "@/lib/ai.functions";
 import { AnimatedNumber } from "@/components/animated-number";
 import { supabase } from "@/integrations/supabase/client";
