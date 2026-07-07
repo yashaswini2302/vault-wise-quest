@@ -4,7 +4,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppData, useMutations, type Income } from "@/lib/data";
 import { IncomeFormDialog } from "@/components/income-form";
-import { formatCurrency } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated/income")({
   head: () => ({ meta: [{ title: "Income — Vault" }] }),
