@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/expenses")({
 function ExpensesPage() {
   const { expenses, categories, loading } = useAppData();
   const { deleteExpense, bulkDeleteExpenses } = useMutations();
+  const { format: formatCurrency } = useCurrency();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<"date_desc" | "date_asc" | "amount_desc" | "amount_asc">("date_desc");
