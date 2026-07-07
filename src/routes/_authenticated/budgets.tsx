@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/budgets")({
 function BudgetsPage() {
   const { categories, budgets, expenses, loading } = useAppData();
   const { upsertBudget, deleteBudget } = useMutations();
+  const { format: formatCurrency } = useCurrency();
   const [month] = useState<string>(firstOfMonth());
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
