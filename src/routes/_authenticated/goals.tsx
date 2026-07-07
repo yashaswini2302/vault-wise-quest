@@ -113,8 +113,8 @@ function GoalsPage() {
                   </div>
                   <button onClick={() => removeGoal(g.id)} className="p-1.5 rounded-lg hover:bg-accent"><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
-                <div className="text-2xl font-display font-bold">{formatCurrency(Number(g.saved_amount), "USD")}</div>
-                <div className="text-xs text-muted-foreground">of {formatCurrency(Number(g.target_amount), "USD")} · {pct.toFixed(0)}%</div>
+                <div className="text-2xl font-display font-bold">{formatCurrency(Number(g.saved_amount))}</div>
+                <div className="text-xs text-muted-foreground">of {formatCurrency(Number(g.target_amount))} · {pct.toFixed(0)}%</div>
                 <div className="mt-3 h-2.5 rounded-full bg-accent/60 overflow-hidden">
                   <div className={`h-full transition-all duration-700 ${done ? "gradient-success" : "gradient-primary"}`} style={{ width: `${pct}%` }} />
                 </div>
