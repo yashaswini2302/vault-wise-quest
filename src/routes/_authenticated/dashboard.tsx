@@ -26,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dashboard() {
   const { user, isGuest, guestUser } = useAuth();
   const { expenses, incomes, budgets, bills, categories, loading } = useAppData();
+  const { currency } = useCurrency();
   const [profile, setProfile] = useState<{ monthly_income: number; monthly_budget: number; monthly_savings_goal: number; current_savings: number; currency: string }>({
     monthly_income: 0, monthly_budget: 0, monthly_savings_goal: 0, current_savings: 0, currency: "USD",
   });
