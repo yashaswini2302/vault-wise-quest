@@ -4,7 +4,7 @@ import { Download, Filter, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppData, useMutations, type Expense } from "@/lib/data";
 import { ExpenseFormDialog } from "@/components/expense-form";
-import { formatCurrency } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated/expenses")({
   head: () => ({ meta: [{ title: "Expenses — Vault" }] }),
