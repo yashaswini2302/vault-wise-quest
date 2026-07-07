@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth-context";
-import { guestStore, type GuestBill, type GuestBudget, type GuestCategory, type GuestExpense, type GuestIncome } from "./guest-store";
+import { guestStore, DEFAULT_CATEGORY_SEED, type GuestBill, type GuestBudget, type GuestCategory, type GuestExpense, type GuestIncome } from "./guest-store";
 
 export type Category = GuestCategory;
 export type Expense = GuestExpense;
