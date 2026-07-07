@@ -48,11 +48,13 @@ function AuthedLayout() {
   }
 
   return (
-    <RobotProvider>
-      <AppShell>
-        <Outlet />
-      </AppShell>
-      <RobotAssistant />
-    </RobotProvider>
+    <CurrencyProvider>
+      <RobotProvider>
+        <AppShell>
+          <Outlet />
+        </AppShell>
+        <RobotAssistant />
+      </RobotProvider>
+    </CurrencyProvider>
   );
 }
