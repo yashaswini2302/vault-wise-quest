@@ -12,6 +12,7 @@ import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/lib/data";
 import { firstOfMonth, formatCurrency, formatCompact, greetingFor } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 import { generateInsights } from "@/lib/ai.functions";
 import { AnimatedNumber } from "@/components/animated-number";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dashboard() {
   const { user, isGuest, guestUser } = useAuth();
   const { expenses, incomes, budgets, bills, categories, loading } = useAppData();
+  const { currency } = useCurrency();
   const [profile, setProfile] = useState<{ monthly_income: number; monthly_budget: number; monthly_savings_goal: number; current_savings: number; currency: string }>({
     monthly_income: 0, monthly_budget: 0, monthly_savings_goal: 0, current_savings: 0, currency: "USD",
   });
@@ -48,7 +50,7 @@ function Dashboard() {
   }, [user, isGuest]);
 
   const name = user?.user_metadata?.display_name || user?.email?.split("@")[0] || guestUser?.display_name || "there";
-  const currency = profile.currency || "USD";
+  
 
   const now = new Date();
   const startMonth = firstOfMonth(now);

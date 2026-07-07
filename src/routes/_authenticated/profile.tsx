@@ -40,9 +40,9 @@ function ProfilePage() {
     if (isGuest) return toast.info("Sign up to persist your profile.");
     if (!user) return;
     setSaving(true);
-    const { error } = await supabase.from("profiles").update({ display_name: displayName, currency }).eq("id", user.id);
+    const { error } = await supabase.from("profiles").upsert({ id: user.id, display_name: displayName, currency }, { onConflict: "id" });
     setSaving(false);
-    if (error) toast.error(error.message); else toast.success("Profile saved");
+    if (error) toast.error(error.message); else { toast.success("Profile saved"); window.dispatchEvent(new CustomEvent("currency-changed")); }
   }
 
   async function changePassword() {

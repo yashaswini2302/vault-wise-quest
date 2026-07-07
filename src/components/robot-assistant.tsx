@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/lib/data";
 import { supabase } from "@/integrations/supabase/client";
 import { chatAssistant } from "@/lib/ai.functions";
-import { formatCurrency, firstOfMonth } from "@/lib/format";
+import { firstOfMonth } from "@/lib/format";
 
 
 const QUICK = [

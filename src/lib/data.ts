@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth-context";
-import { guestStore, type GuestBill, type GuestBudget, type GuestCategory, type GuestExpense, type GuestIncome } from "./guest-store";
+import { guestStore, DEFAULT_CATEGORY_SEED, type GuestBill, type GuestBudget, type GuestCategory, type GuestExpense, type GuestIncome } from "./guest-store";
 
 export type Category = GuestCategory;
 export type Expense = GuestExpense;
@@ -35,6 +35,18 @@ export function useAppData(): AppData {
     }
     if (!user) { setLoading(false); return; }
     setLoading(true);
+
+    // Self-heal: make sure the signed-in user has a profile row and the
+    // default categories. This covers accounts created before the DB trigger
+    // was in place (which otherwise leaves the category dropdown empty).
+    await supabase.from("profiles").upsert({ id: user.id }, { onConflict: "id" });
+    const existing = await supabase.from("categories").select("id").eq("user_id", user.id).limit(1);
+    if (!existing.error && (existing.data?.length ?? 0) === 0) {
+      await supabase.from("categories").insert(
+        DEFAULT_CATEGORY_SEED.map((c) => ({ ...c, user_id: user.id })),
+      );
+    }
+
     const [c, e, i, b, bi] = await Promise.all([
       supabase.from("categories").select("*").order("name"),
       supabase.from("expenses").select("*").order("occurred_on", { ascending: false }),

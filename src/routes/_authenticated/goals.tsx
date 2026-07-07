@@ -6,7 +6,7 @@ import confetti from "canvas-confetti";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { guestStore, type GuestSavingsGoal } from "@/lib/guest-store";
-import { formatCurrency } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 import { useRobot } from "@/components/robot-context";
 
 export const Route = createFileRoute("/_authenticated/goals")({
@@ -17,6 +17,7 @@ export const Route = createFileRoute("/_authenticated/goals")({
 function GoalsPage() {
   const { user, isGuest } = useAuth();
   const { celebrate } = useRobot();
+  const { format: formatCurrency } = useCurrency();
   const [goals, setGoals] = useState<GuestSavingsGoal[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -112,8 +113,8 @@ function GoalsPage() {
                   </div>
                   <button onClick={() => removeGoal(g.id)} className="p-1.5 rounded-lg hover:bg-accent"><Trash2 className="h-3.5 w-3.5" /></button>
                 </div>
-                <div className="text-2xl font-display font-bold">{formatCurrency(Number(g.saved_amount), "USD")}</div>
-                <div className="text-xs text-muted-foreground">of {formatCurrency(Number(g.target_amount), "USD")} · {pct.toFixed(0)}%</div>
+                <div className="text-2xl font-display font-bold">{formatCurrency(Number(g.saved_amount))}</div>
+                <div className="text-xs text-muted-foreground">of {formatCurrency(Number(g.target_amount))} · {pct.toFixed(0)}%</div>
                 <div className="mt-3 h-2.5 rounded-full bg-accent/60 overflow-hidden">
                   <div className={`h-full transition-all duration-700 ${done ? "gradient-success" : "gradient-primary"}`} style={{ width: `${pct}%` }} />
                 </div>

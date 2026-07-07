@@ -51,23 +51,37 @@ type Store = {
 
 const KEY = "expense-tracker-guest-data";
 
-const DEFAULT_CATEGORIES: GuestCategory[] = [
-  { id: "c-food",   name: "Food & Dining", icon: "UtensilsCrossed", color: "#f97316", kind: "expense" },
-  { id: "c-groc",   name: "Groceries",     icon: "ShoppingCart",    color: "#22c55e", kind: "expense" },
-  { id: "c-trans",  name: "Transport",     icon: "Car",             color: "#0ea5e9", kind: "expense" },
-  { id: "c-shop",   name: "Shopping",      icon: "ShoppingBag",     color: "#ec4899", kind: "expense" },
-  { id: "c-ent",    name: "Entertainment", icon: "Film",            color: "#a855f7", kind: "expense" },
-  { id: "c-bills",  name: "Bills & Utilities", icon: "Receipt",     color: "#eab308", kind: "expense" },
-  { id: "c-health", name: "Health",        icon: "HeartPulse",      color: "#ef4444", kind: "expense" },
-  { id: "c-travel", name: "Travel",        icon: "Plane",           color: "#14b8a6", kind: "expense" },
-  { id: "c-edu",    name: "Education",     icon: "GraduationCap",   color: "#6366f1", kind: "expense" },
-  { id: "c-other",  name: "Other",         icon: "Tag",             color: "#64748b", kind: "expense" },
-  { id: "c-sal",    name: "Salary",        icon: "Briefcase",       color: "#10b981", kind: "income" },
-  { id: "c-free",   name: "Freelance",     icon: "Laptop",          color: "#3b82f6", kind: "income" },
-  { id: "c-inv",    name: "Investments",   icon: "TrendingUp",      color: "#8b5cf6", kind: "income" },
-  { id: "c-biz",    name: "Business",      icon: "Building2",       color: "#f59e0b", kind: "income" },
-  { id: "c-oinc",   name: "Other Income",  icon: "Wallet",          color: "#64748b", kind: "income" },
+// Canonical default categories. Also used to seed a signed-in user's
+// account (see src/lib/data.ts) when they have none yet.
+export const DEFAULT_CATEGORY_SEED: Array<Omit<GuestCategory, "id">> = [
+  { name: "Food & Dining",     icon: "UtensilsCrossed", color: "#f97316", kind: "expense" },
+  { name: "Groceries",         icon: "ShoppingCart",    color: "#22c55e", kind: "expense" },
+  { name: "Transportation",    icon: "Car",             color: "#0ea5e9", kind: "expense" },
+  { name: "Fuel",              icon: "Fuel",            color: "#f43f5e", kind: "expense" },
+  { name: "Shopping",          icon: "ShoppingBag",     color: "#ec4899", kind: "expense" },
+  { name: "Entertainment",     icon: "Film",            color: "#a855f7", kind: "expense" },
+  { name: "Bills & Utilities", icon: "Receipt",         color: "#eab308", kind: "expense" },
+  { name: "Rent",              icon: "Home",            color: "#f59e0b", kind: "expense" },
+  { name: "Healthcare",        icon: "HeartPulse",      color: "#ef4444", kind: "expense" },
+  { name: "Education",         icon: "GraduationCap",   color: "#6366f1", kind: "expense" },
+  { name: "Travel",            icon: "Plane",           color: "#14b8a6", kind: "expense" },
+  { name: "Insurance",         icon: "ShieldCheck",     color: "#0891b2", kind: "expense" },
+  { name: "Gifts",             icon: "Gift",            color: "#d946ef", kind: "expense" },
+  { name: "Pets",              icon: "PawPrint",        color: "#84cc16", kind: "expense" },
+  { name: "Personal Care",     icon: "Sparkles",        color: "#fb7185", kind: "expense" },
+  { name: "Subscription",      icon: "Repeat",          color: "#8b5cf6", kind: "expense" },
+  { name: "Taxes",             icon: "Landmark",        color: "#94a3b8", kind: "expense" },
+  { name: "Other",             icon: "Tag",             color: "#64748b", kind: "expense" },
+  { name: "Salary",            icon: "Briefcase",       color: "#10b981", kind: "income" },
+  { name: "Investment",        icon: "TrendingUp",      color: "#8b5cf6", kind: "income" },
+  { name: "Business",          icon: "Building2",       color: "#f59e0b", kind: "income" },
+  { name: "Other Income",      icon: "Wallet",          color: "#64748b", kind: "income" },
 ];
+
+const DEFAULT_CATEGORIES: GuestCategory[] = DEFAULT_CATEGORY_SEED.map((c, i) => ({
+  ...c,
+  id: `c-${i}-${c.name.toLowerCase().replace(/[^a-z]+/g, "-")}`,
+}));
 
 const DEFAULT_PROFILE: GuestProfile = {
   monthly_income: 0, monthly_budget: 0, fixed_expenses: 0, variable_expenses: 0,

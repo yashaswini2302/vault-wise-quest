@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { guestStore } from "@/lib/guest-store";
 import { RobotProvider } from "@/components/robot-context";
 import { RobotAssistant } from "@/components/robot-assistant";
+import { CurrencyProvider } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthedLayout,
@@ -47,11 +48,13 @@ function AuthedLayout() {
   }
 
   return (
-    <RobotProvider>
-      <AppShell>
-        <Outlet />
-      </AppShell>
-      <RobotAssistant />
-    </RobotProvider>
+    <CurrencyProvider>
+      <RobotProvider>
+        <AppShell>
+          <Outlet />
+        </AppShell>
+        <RobotAssistant />
+      </RobotProvider>
+    </CurrencyProvider>
   );
 }

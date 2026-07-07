@@ -56,8 +56,9 @@ function FinancialSettings() {
     try {
       if (isGuest) guestStore.setProfile(f);
       else if (user) {
-        const { error } = await supabase.from("profiles").update(f).eq("id", user.id);
+        const { error } = await supabase.from("profiles").upsert({ id: user.id, ...f }, { onConflict: "id" });
         if (error) throw error;
+        window.dispatchEvent(new CustomEvent("currency-changed"));
       }
       happy("Financial settings saved ✨");
       toast.success("Settings saved");

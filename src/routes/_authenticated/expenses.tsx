@@ -4,7 +4,7 @@ import { Download, Filter, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppData, useMutations, type Expense } from "@/lib/data";
 import { ExpenseFormDialog } from "@/components/expense-form";
-import { formatCurrency } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated/expenses")({
   head: () => ({ meta: [{ title: "Expenses — Vault" }] }),
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/expenses")({
 function ExpensesPage() {
   const { expenses, categories, loading } = useAppData();
   const { deleteExpense, bulkDeleteExpenses } = useMutations();
+  const { format: formatCurrency } = useCurrency();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [sort, setSort] = useState<"date_desc" | "date_asc" | "amount_desc" | "amount_asc">("date_desc");
