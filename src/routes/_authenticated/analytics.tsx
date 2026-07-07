@@ -16,6 +16,7 @@ const COLORS = ["oklch(0.75 0.22 285)","oklch(0.75 0.18 155)","oklch(0.8 0.17 80
 
 function AnalyticsPage() {
   const { expenses, incomes, categories } = useAppData();
+  const { format: formatCurrency, formatCompact } = useCurrency();
   const [range, setRange] = useState<"3m" | "6m" | "12m">("6m");
 
   const months = range === "3m" ? 3 : range === "6m" ? 6 : 12;
