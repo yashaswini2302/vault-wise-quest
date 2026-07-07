@@ -6,7 +6,7 @@ import confetti from "canvas-confetti";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
 import { guestStore, type GuestSavingsGoal } from "@/lib/guest-store";
-import { formatCurrency } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 import { useRobot } from "@/components/robot-context";
 
 export const Route = createFileRoute("/_authenticated/goals")({
