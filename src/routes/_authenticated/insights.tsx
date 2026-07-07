@@ -17,6 +17,7 @@ type Insight = { headline: string; summary: string; tips: string[]; pattern: str
 
 function InsightsPage() {
   const { expenses, incomes, categories } = useAppData();
+  const { format: formatCurrency } = useCurrency();
   const { isGuest } = useAuth();
   const [insight, setInsight] = useState<Insight | null>(null);
   const [loading, setLoading] = useState(false);
