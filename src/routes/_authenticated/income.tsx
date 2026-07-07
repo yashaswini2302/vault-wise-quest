@@ -21,6 +21,7 @@ const SOURCE_COLOR: Record<Income["source"], string> = {
 function IncomePage() {
   const { incomes, loading } = useAppData();
   const { deleteIncome } = useMutations();
+  const { format: formatCurrency } = useCurrency();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Income | null>(null);
 
