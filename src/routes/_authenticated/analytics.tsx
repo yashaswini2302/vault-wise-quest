@@ -5,7 +5,7 @@ import {
   Tooltip, XAxis, YAxis, Legend,
 } from "recharts";
 import { useAppData } from "@/lib/data";
-import { formatCompact, formatCurrency } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated/analytics")({
   head: () => ({ meta: [{ title: "Analytics — Vault" }] }),
