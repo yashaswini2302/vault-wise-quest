@@ -4,7 +4,8 @@ import { Loader2, Sparkles, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { useAppData } from "@/lib/data";
 import { useAuth } from "@/lib/auth-context";
-import { firstOfMonth, formatCurrency } from "@/lib/format";
+import { firstOfMonth } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 import { generateInsights } from "@/lib/ai.functions";
 
 export const Route = createFileRoute("/_authenticated/insights")({
