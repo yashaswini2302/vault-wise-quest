@@ -3,9 +3,10 @@ import { Send, Sparkles, X, Loader2, Bot } from "lucide-react";
 import { useRobot } from "./robot-context";
 import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/lib/data";
+import { supabase } from "@/integrations/supabase/client";
 import { chatAssistant } from "@/lib/ai.functions";
 import { formatCurrency, firstOfMonth } from "@/lib/format";
-import { toast } from "sonner";
+
 
 const QUICK = [
   "Analyze my spending",
@@ -165,6 +166,7 @@ type Msg = { role: "user" | "assistant"; text: string };
 function AssistantPanel({ onClose }: { onClose: () => void }) {
   const { user, guestUser } = useAuth();
   const { expenses, incomes, budgets, categories } = useAppData();
+  const isGuest = !user && !!guestUser;
   const name = user?.user_metadata?.display_name || user?.email?.split("@")[0] || guestUser?.display_name || "there";
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", text: `Hi ${name}! I'm Insight Bot 👋 What would you like help with today?` },
@@ -181,8 +183,27 @@ function AssistantPanel({ onClose }: { onClose: () => void }) {
     if (!prompt.trim() || loading) return;
     setMessages((m) => [...m, { role: "user", text: prompt }]);
     setInput("");
+
+    // Guest users have no authenticated session — don't call the protected AI endpoint.
+    if (isGuest || !user) {
+      setMessages((m) => [
+        ...m,
+        { role: "assistant", text: "AI Assistant is available after signing in. Please sign in to chat with me!" },
+      ]);
+      return;
+    }
+
     setLoading(true);
     try {
+      // Ensure we have a valid session with an access token before calling the AI.
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        setMessages((m) => [
+          ...m,
+          { role: "assistant", text: "AI Assistant is available after signing in. Please sign in to chat with me!" },
+        ]);
+        return;
+      }
       const startMonth = firstOfMonth(new Date());
       const monthExp = expenses.filter((e) => e.occurred_on >= startMonth);
       const monthInc = incomes.filter((i) => i.occurred_on >= startMonth);
@@ -220,8 +241,12 @@ function AssistantPanel({ onClose }: { onClose: () => void }) {
       });
       setMessages((m) => [...m, { role: "assistant", text: res.text }]);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Assistant failed");
-      setMessages((m) => [...m, { role: "assistant", text: "Sorry — I hit a snag. Try again in a moment." }]);
+      const msg = err instanceof Error ? err.message : "";
+      // Show a friendly, non-technical message instead of raw/auth errors.
+      const friendly = /unauthorized|authorization|401|token/i.test(msg)
+        ? "AI Assistant is available after signing in. Please sign in to chat with me!"
+        : "I'm having trouble connecting right now. Please try again.";
+      setMessages((m) => [...m, { role: "assistant", text: friendly }]);
     } finally {
       setLoading(false);
     }
