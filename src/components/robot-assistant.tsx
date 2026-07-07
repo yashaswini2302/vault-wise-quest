@@ -3,6 +3,7 @@ import { Send, Sparkles, X, Loader2, Bot } from "lucide-react";
 import { useRobot } from "./robot-context";
 import { useAuth } from "@/lib/auth-context";
 import { useAppData } from "@/lib/data";
+import { supabase } from "@/integrations/supabase/client";
 import { chatAssistant } from "@/lib/ai.functions";
 import { formatCurrency, firstOfMonth } from "@/lib/format";
 import { toast } from "sonner";
