@@ -50,7 +50,7 @@ function Dashboard() {
   }, [user, isGuest]);
 
   const name = user?.user_metadata?.display_name || user?.email?.split("@")[0] || guestUser?.display_name || "there";
-  const currency = profile.currency || "USD";
+  
 
   const now = new Date();
   const startMonth = firstOfMonth(now);
