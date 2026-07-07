@@ -165,6 +165,7 @@ type Msg = { role: "user" | "assistant"; text: string };
 function AssistantPanel({ onClose }: { onClose: () => void }) {
   const { user, guestUser } = useAuth();
   const { expenses, incomes, budgets, categories } = useAppData();
+  const isGuest = !user && !!guestUser;
   const name = user?.user_metadata?.display_name || user?.email?.split("@")[0] || guestUser?.display_name || "there";
   const [messages, setMessages] = useState<Msg[]>([
     { role: "assistant", text: `Hi ${name}! I'm Insight Bot 👋 What would you like help with today?` },
