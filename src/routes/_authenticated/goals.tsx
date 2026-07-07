@@ -17,6 +17,7 @@ export const Route = createFileRoute("/_authenticated/goals")({
 function GoalsPage() {
   const { user, isGuest } = useAuth();
   const { celebrate } = useRobot();
+  const { format: formatCurrency } = useCurrency();
   const [goals, setGoals] = useState<GuestSavingsGoal[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
