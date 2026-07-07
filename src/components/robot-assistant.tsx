@@ -241,8 +241,12 @@ function AssistantPanel({ onClose }: { onClose: () => void }) {
       });
       setMessages((m) => [...m, { role: "assistant", text: res.text }]);
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Assistant failed");
-      setMessages((m) => [...m, { role: "assistant", text: "Sorry — I hit a snag. Try again in a moment." }]);
+      const msg = err instanceof Error ? err.message : "";
+      // Show a friendly, non-technical message instead of raw/auth errors.
+      const friendly = /unauthorized|authorization|401|token/i.test(msg)
+        ? "AI Assistant is available after signing in. Please sign in to chat with me!"
+        : "I'm having trouble connecting right now. Please try again.";
+      setMessages((m) => [...m, { role: "assistant", text: friendly }]);
     } finally {
       setLoading(false);
     }
