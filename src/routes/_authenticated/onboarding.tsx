@@ -76,7 +76,7 @@ function OnboardingPage() {
               monthly_budget: f.fixed_expenses + f.variable_expenses,
               onboarding_completed: true,
             };
-        const { error } = await supabase.from("profiles").update(payload).eq("id", user.id);
+        const { error } = await supabase.from("profiles").upsert({ id: user.id, ...payload }, { onConflict: "id" });
         if (error) throw error;
       }
       if (!skipped) celebrate("You're all set! Let's go 🎉");
