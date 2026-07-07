@@ -182,8 +182,27 @@ function AssistantPanel({ onClose }: { onClose: () => void }) {
     if (!prompt.trim() || loading) return;
     setMessages((m) => [...m, { role: "user", text: prompt }]);
     setInput("");
+
+    // Guest users have no authenticated session — don't call the protected AI endpoint.
+    if (isGuest || !user) {
+      setMessages((m) => [
+        ...m,
+        { role: "assistant", text: "AI Assistant is available after signing in. Please sign in to chat with me!" },
+      ]);
+      return;
+    }
+
     setLoading(true);
     try {
+      // Ensure we have a valid session with an access token before calling the AI.
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        setMessages((m) => [
+          ...m,
+          { role: "assistant", text: "AI Assistant is available after signing in. Please sign in to chat with me!" },
+        ]);
+        return;
+      }
       const startMonth = firstOfMonth(new Date());
       const monthExp = expenses.filter((e) => e.occurred_on >= startMonth);
       const monthInc = incomes.filter((i) => i.occurred_on >= startMonth);
