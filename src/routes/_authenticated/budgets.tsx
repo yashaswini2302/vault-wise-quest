@@ -3,7 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAppData, useMutations } from "@/lib/data";
-import { firstOfMonth, formatCurrency } from "@/lib/format";
+import { firstOfMonth } from "@/lib/format";
+import { useCurrency } from "@/lib/currency";
 
 export const Route = createFileRoute("/_authenticated/budgets")({
   head: () => ({ meta: [{ title: "Budgets — Vault" }] }),
